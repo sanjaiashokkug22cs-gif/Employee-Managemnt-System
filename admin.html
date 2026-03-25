@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Employee Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body style="display: block;">
+    <div class="app-container">
+        <!-- Sidebar Navigation (Icon Style) -->
+        <aside class="sidebar-v2">
+            <div class="sidebar-logo">W</div>
+            <nav class="sidebar-nav-v2">
+                <a href="#" class="nav-icon-link active" onclick="switchAdminView('employees', this)">
+                    <i class="fas fa-users"></i>
+                    <span>Employees</span>
+                </a>
+                <a href="#" class="nav-icon-link" id="nav-leaves" onclick="switchAdminView('leaves', this)">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Leaves</span>
+                </a>
+                <a href="#" class="nav-icon-link" id="nav-assign" onclick="openAssignmentModal()">
+                    <i class="fas fa-tasks"></i>
+                    <span>Assign</span>
+                </a>
+                <a href="#" class="nav-icon-link" id="nav-payroll" onclick="switchAdminView('payroll', this)">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Payroll</span>
+                </a>
+                <a href="#" class="nav-icon-link" id="nav-reports" onclick="switchAdminView('reports', this)">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="#" class="nav-icon-link">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <a href="#" class="nav-icon-link" onclick="Auth.logout()" style="color: #FF6B6B;">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <nav class="top-nav-v2">
+                <div class="search-container">
+                    <i class="fas fa-search" style="color: var(--text-muted);"></i>
+                    <input type="text" id="employee-search" placeholder="Search Employee...">
+                </div>
+                <div class="top-nav-actions">
+                    <div class="notification-icon">
+                        <i class="far fa-bell"></i>
+                        <div class="notification-dot"></div>
+                    </div>
+                    <button class="btn btn-user" id="add-employee-btn" style="padding: 10px 20px;">+ Add Employee</button>
+                    <div class="user-badge" id="profile-trigger">
+                        <img src="https://i.pravatar.cc/100?u=admin" alt="Admin">
+                        <div class="user-info-stack">
+                            <span class="name" id="admin-name">Admin</span>
+                            <span class="email" id="admin-email">admin@me.com</span>
+                        </div>
+                        <i class="fas fa-chevron-down" style="font-size: 10px; color: var(--text-muted);"></i>
+                    </div>
+                </div>
+            </nav>
+
+            <main style="padding: 30px;" id="employees-view">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 style="font-size: 18px;">Employee List</h2>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <div id="employee-table-header" class="employee-row-swipeable" style="background: #F9FAFB; border-bottom: 2px solid #E5E7EB; font-weight: 700; cursor: default; height: 50px; margin-bottom: 10px; border-radius: 8px;">
+                            <div class="swipe-item" style="width: 80px;">ID</div>
+                            <div class="swipe-item" style="flex: 2; min-width: 200px;">Employee</div>
+                            <div class="swipe-item" style="flex: 1.5; min-width: 150px;">Department</div>
+                            <div class="swipe-item" style="flex: 2; min-width: 200px;">Contact</div>
+                            <div class="swipe-item" style="flex: 1; min-width: 120px;">Hire Date</div>
+                        </div>
+                        <div id="employee-table-body">
+                            <!-- Employees will be rendered here -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <main style="padding: 30px; display: none;" id="leave-view">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 style="font-size: 18px;">Leave Requests</h2>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="employee-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Reason</th>
+                                    <th>Role</th>
+                                    <th>Info</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-leave-table-body">
+                                <!-- Leave requests will be rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+
+            <main style="padding: 30px; display: none;" id="payroll-view">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 style="font-size: 18px;">Payroll & Salary Management</h2>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="employee-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Approved Leaves</th>
+                                    <th>Base Salary</th>
+                                    <th>Calculation</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-payroll-table-body">
+                                <!-- Payroll info will be rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+
+            <main style="padding: 30px; display: none;" id="reports-view">
+                <div class="card">
+                    <div class="card-header" style="flex-direction: column; align-items: flex-start; gap: 5px;">
+                        <h2 style="font-size: 18px;">Attendance / Daily Check-in</h2>
+                        <p style="font-size: 12px; color: var(--text-muted);">Swipe right for Present, Swipe left for Absent</p>
+                    </div>
+                    <div style="overflow-x: auto; padding: 20px;">
+                        <div id="attendance-table-header" class="employee-row-swipeable" style="background: #F9FAFB; border-bottom: 2px solid #E5E7EB; font-weight: 700; cursor: default; height: 50px; margin-bottom: 10px; border-radius: 8px;">
+                            <div class="swipe-item" style="width: 80px;">ID</div>
+                            <div class="swipe-item" style="flex: 2; min-width: 200px;">Employee</div>
+                            <div class="swipe-item" style="flex: 1.5; min-width: 150px;">Status</div>
+                            <div class="swipe-item" style="flex: 1; min-width: 120px;">Check-in</div>
+                        </div>
+                        <div id="attendance-list-body">
+                            <!-- Attendance tracking will be rendered here -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Employee Modal Placeholder (Optional for later) -->
+
+    <!-- Add Employee Modal -->
+    <div class="modal-overlay" id="add-modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add New Employee</h3>
+                <span class="close-btn" id="close-modal">&times;</span>
+            </div>
+            <form id="add-employee-form">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="new-name" required>
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="new-email" required>
+                </div>
+                <div class="input-group">
+                    <label>Department</label>
+                    <input type="text" id="new-dept" required>
+                </div>
+                <div class="input-group">
+                    <label>Position</label>
+                    <input type="text" id="new-pos" placeholder="e.g. Frontend Developer" required>
+                </div>
+                <button type="submit" class="btn btn-user" style="width: 100%;">Create Employee</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assignment Modal -->
+    <div class="modal-overlay" id="assignment-modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Assign Project</h3>
+                <span class="close-btn" onclick="closeAssignmentModal()">&times;</span>
+            </div>
+            <form id="assignment-form">
+                <div class="input-group">
+                    <label>Employee</label>
+                    <select id="assign-employee" required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #E5E7EB;">
+                        <!-- Employees will be populated here -->
+                    </select>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="input-group">
+                        <label>Age</label>
+                        <input type="number" id="assign-age" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Domain</label>
+                        <input type="text" id="assign-domain" placeholder="e.g. Frontend" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Project Name</label>
+                    <input type="text" id="assign-project" required>
+                </div>
+                <div class="input-group">
+                    <label>Last Date (Deadline)</label>
+                    <input type="date" id="assign-date" required>
+                </div>
+                <button type="submit" class="btn btn-user" style="width: 100%; margin-top: 10px;">Send Assignment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payroll Process Modal -->
+    <div class="modal-overlay" id="payroll-modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Process Salary</h3>
+                <span class="close-btn" onclick="closePayrollModal()">&times;</span>
+            </div>
+            <form id="payroll-form">
+                <input type="hidden" id="payroll-emp-id">
+                <div class="input-group">
+                    <label>Employee Name</label>
+                    <input type="text" id="payroll-emp-name" readonly>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="input-group">
+                        <label>Base Salary ($)</label>
+                        <input type="number" id="payroll-base" oninput="calculateNet()">
+                    </div>
+                    <div class="input-group">
+                        <label>Deductions ($)</label>
+                        <input type="number" id="payroll-deduction" oninput="calculateNet()">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Final Net Salary ($)</label>
+                    <input type="number" id="payroll-final" style="font-weight: 700; color: var(--accent-green);">
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
+                    * Net salary is calculated as (Base - $100 per approved leave day).
+                </p>
+                <button type="submit" class="btn btn-user" style="width: 100%;">Approve & Send to User</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = Auth.getCurrentUser();
+            if (!user || user.role !== 'admin') {
+                window.location.href = 'index.html';
+            }
+            document.getElementById('admin-name').textContent = user.name;
+            document.getElementById('admin-email').textContent = user.email;
+            await renderEmployees();
+
+            // Modal Logic
+            const modal = document.getElementById('add-modal-overlay');
+            const addBtn = document.getElementById('add-employee-btn');
+            const closeBtn = document.getElementById('close-modal');
+
+            addBtn.onclick = () => modal.style.display = 'flex';
+            closeBtn.onclick = () => modal.style.display = 'none';
+            window.onclick = (e) => { if (e.target == modal) modal.style.display = 'none'; }
+
+            // Add Employee Logic
+            document.getElementById('add-employee-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const newEmp = {
+                    name: document.getElementById('new-name').value,
+                    email: document.getElementById('new-email').value,
+                    password: '123',
+                    role: 'user',
+                    position: document.getElementById('new-pos').value,
+                    department: document.getElementById('new-dept').value,
+                    contact: '+1 000-000-0000',
+                    hireDate: new Date().toISOString().split('T')[0]
+                };
+                
+                const response = await fetch(`${API_URL}/employees`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newEmp)
+                });
+
+                if (response.ok) {
+                    await renderEmployees();
+                    modal.style.display = 'none';
+                    e.target.reset();
+                }
+            };
+
+            // Search Logic
+            document.getElementById('employee-search').oninput = (e) => {
+                const term = e.target.value.toLowerCase();
+                const rows = document.querySelectorAll('.employee-row');
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(term) ? '' : 'none';
+                });
+            };
+        });
+
+        async function openAssignmentModal() {
+            const modal = document.getElementById('assignment-modal-overlay');
+            const select = document.getElementById('assign-employee');
+            const employees = await Auth.getEmployees();
+            
+            select.innerHTML = employees.map(emp => `<option value="${emp.id}">${emp.name}</option>`).join('');
+            modal.style.display = 'flex';
+        }
+
+        function closeAssignmentModal() {
+            document.getElementById('assignment-modal-overlay').style.display = 'none';
+        }
+
+        document.getElementById('assignment-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const employees = await Auth.getEmployees();
+            const empId = parseInt(document.getElementById('assign-employee').value);
+            const employee = employees.find(e => e.id === empId);
+
+            const data = {
+                employeeId: empId,
+                employeeName: employee.name,
+                age: document.getElementById('assign-age').value,
+                domain: document.getElementById('assign-domain').value,
+                projectName: document.getElementById('assign-project').value,
+                lastDate: document.getElementById('assign-date').value
+            };
+
+            if (await Auth.assignProject(data)) {
+                alert('Project assigned successfully!');
+                closeAssignmentModal();
+                e.target.reset();
+            }
+        };
+
+        async function switchAdminView(view, btn) {
+            document.getElementById('employees-view').style.display = view === 'employees' ? 'block' : 'none';
+            document.getElementById('leave-view').style.display = view === 'leaves' ? 'block' : 'none';
+            document.getElementById('payroll-view').style.display = view === 'payroll' ? 'block' : 'none';
+            document.getElementById('reports-view').style.display = view === 'reports' ? 'block' : 'none';
+            
+            document.querySelectorAll('.nav-icon-link').forEach(link => link.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (view === 'leaves') await renderLeaveRequests();
+            if (view === 'payroll') await renderPayrollTable();
+            if (view === 'reports') await renderAttendanceList();
+        }
+
+        async function renderPayrollTable() {
+            const employees = await Auth.getEmployees();
+            const leaves = await Auth.getLeaveRequests();
+            const body = document.getElementById('admin-payroll-table-body');
+
+            const users = employees.filter(e => e.role === 'user');
+
+            body.innerHTML = users.map(emp => {
+                const approvedLeaves = leaves.filter(l => l.userId === emp.id && l.status === 'approved').length;
+                const baseSal = emp.salary || 3000;
+                return `
+                    <tr>
+                        <td style="font-weight: 600;">
+                            <img src="https://i.pravatar.cc/100?u=${emp.email}" class="avatar">
+                            ${emp.name}
+                        </td>
+                        <td><span class="status-badge" style="background:#E6F7F0; color:var(--accent-green)">${approvedLeaves} Days</span></td>
+                        <td>$${baseSal}</td>
+                        <td style="font-size: 12px; color: var(--text-muted);">Calculated automatically based on leaves</td>
+                        <td>
+                            <button onclick="openPayrollModal(${emp.id}, '${emp.name}', ${baseSal}, ${approvedLeaves})" class="btn-enterprise" style="background: var(--navy-dark); border: none; color: white;">Process Salary</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openPayrollModal(id, name, base, leaves) {
+            const modal = document.getElementById('payroll-modal-overlay');
+            document.getElementById('payroll-emp-id').value = id;
+            document.getElementById('payroll-emp-name').value = name;
+            document.getElementById('payroll-base').value = base;
+            
+            // Basic deduction logic: $100 per approved leave day
+            const deduction = leaves * 100;
+            document.getElementById('payroll-deduction').value = deduction;
+            document.getElementById('payroll-final').value = base - deduction;
+
+            modal.style.display = 'flex';
+        }
+
+        function closePayrollModal() {
+            document.getElementById('payroll-modal-overlay').style.display = 'none';
+        }
+
+        document.getElementById('payroll-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                employeeId: parseInt(document.getElementById('payroll-emp-id').value),
+                employeeName: document.getElementById('payroll-emp-name').value,
+                baseSalary: document.getElementById('payroll-base').value,
+                deduction: document.getElementById('payroll-deduction').value,
+                finalSalary: document.getElementById('payroll-final').value,
+                month: new Date().toLocaleString('default', { month: 'long', year: 'numeric' })
+            };
+
+            if (await Auth.sendPayroll(data)) {
+                alert('Salary sent successfully!');
+                closePayrollModal();
+            }
+        };
+
+        function calculateNet() {
+            const base = parseFloat(document.getElementById('payroll-base').value) || 0;
+            const deduction = parseFloat(document.getElementById('payroll-deduction').value) || 0;
+            document.getElementById('payroll-final').value = base - deduction;
+        }
+
+        async function renderLeaveRequests() {
+            const requests = await Auth.getLeaveRequests();
+            const body = document.getElementById('admin-leave-table-body');
+
+            if (requests.filter(r => r.status === 'pending').length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 40px; color: var(--text-muted);">No pending leave requests.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = requests.filter(r => r.status === 'pending').reverse().map(req => `
+                <tr>
+                    <td style="font-weight: 600;">
+                        <img src="https://i.pravatar.cc/100?u=${req.userEmail}" class="avatar">
+                        ${req.userName}
+                    </td>
+                    <td style="max-width: 250px;">${req.reason}</td>
+                    <td><span class="status-badge" style="background:#E9EBF8; color:var(--primary-color)">${req.role}</span></td>
+                    <td>
+                        <div style="font-size: 12px; color: var(--text-muted);">${req.gender} | Age: ${req.age}</div>
+                        <div style="font-size: 11px;">Requested: ${req.date}</div>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="updateLeaveStatus('${req._id}', 'approved')" class="btn-enterprise" style="background: var(--accent-green); border: none; color: white;">Approve</button>
+                            <button onclick="updateLeaveStatus('${req._id}', 'rejected')" class="btn-enterprise" style="background: var(--accent-red); border: none; color: white;">Reject</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateLeaveStatus(id, status) {
+            if (await Auth.updateLeaveStatus(id, status)) {
+                await renderLeaveRequests();
+                alert(`Request ${status.toUpperCase()} successfully.`);
+            }
+        }
+
+        async function renderEmployees() {
+            const container = document.getElementById('employee-table-body');
+            const employees = await Auth.getEmployees();
+            
+            container.innerHTML = employees.map(emp => `
+                <div class="employee-row-container" data-id="${emp._id}">
+                    <div class="swipe-actions">
+                        <div class="action-edit" onclick="editEmployee('${emp._id}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </div>
+                        <div class="action-delete" onclick="deleteEmployee('${emp._id}')">
+                            <i class="fas fa-trash-alt"></i> Delete
+                        </div>
+                    </div>
+                    <div class="employee-row-swipeable">
+                        <div class="swipe-item" style="width: 80px;">#${emp.id}</div>
+                        <div class="swipe-item" style="flex: 2; min-width: 200px; font-weight: 600;">
+                            <img src="https://i.pravatar.cc/100?u=${emp.email}" class="avatar">
+                            ${emp.name}
+                        </div>
+                        <div class="swipe-item" style="flex: 1.5; min-width: 150px;">
+                            <div style="display: flex; flex-direction: column;">
+                                <span>${emp.department}</span>
+                                <span style="font-size: 11px; color: var(--primary-color); font-weight: 500;">${emp.position || 'Employee'}</span>
+                            </div>
+                        </div>
+                        <div class="swipe-item" style="flex: 2; min-width: 200px;">
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-size: 13px;">${emp.contact}</span>
+                                <span style="font-size: 11px; color: var(--text-muted);">${emp.email}</span>
+                            </div>
+                        </div>
+                        <div class="swipe-item" style="flex: 1; min-width: 120px;">${emp.hireDate}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Initialize swipe for each row
+            document.querySelectorAll('.employee-row-swipeable').forEach(row => {
+                initSwipe(row);
+            });
+        }
+
+        function initSwipe(row) {
+            let startX, currentX;
+            let isSwiping = false;
+            const threshold = 50;
+
+            row.addEventListener('touchstart', start);
+            row.addEventListener('mousedown', start);
+
+            function start(e) {
+                startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+                isSwiping = true;
+                row.classList.add('swiping');
+                
+                document.addEventListener('touchmove', move);
+                document.addEventListener('mousemove', move);
+                document.addEventListener('touchend', end);
+                document.addEventListener('mouseup', end);
+            }
+
+            function move(e) {
+                if (!isSwiping) return;
+                currentX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+                const diff = currentX - startX;
+                
+                // Limit swipe distance
+                if (Math.abs(diff) < 150) {
+                    row.style.transform = `translateX(${diff}px)`;
+                }
+            }
+
+            function end() {
+                if (!isSwiping) return;
+                isSwiping = false;
+                row.classList.remove('swiping');
+                
+                const diff = currentX - startX;
+                if (diff > threshold) {
+                    // Swiped right - reveal edit
+                    row.style.transform = 'translateX(100px)';
+                } else if (diff < -threshold) {
+                    // Swiped left - reveal delete
+                    row.style.transform = 'translateX(-100px)';
+                } else {
+                    // Reset
+                    row.style.transform = 'translateX(0)';
+                }
+
+                document.removeEventListener('touchmove', move);
+                document.removeEventListener('mousemove', move);
+                document.removeEventListener('touchend', end);
+                document.removeEventListener('mouseup', end);
+            }
+
+            // Reset other rows when clicking/swiping
+            row.addEventListener('click', () => {
+                document.querySelectorAll('.employee-row-swipeable').forEach(r => {
+                    if (r !== row) r.style.transform = 'translateX(0)';
+                });
+            });
+        }
+
+        async function deleteEmployee(id) {
+            if (confirm('Are you sure you want to delete this employee?')) {
+                const response = await fetch(`${API_URL}/employees/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    await renderEmployees();
+                }
+            }
+        }
+
+        function editEmployee(id) {
+            alert('Edit functionality coming soon for ID: ' + id);
+            // Will implement edit modal in next step
+        }
+        async function renderAttendanceList() {
+            const container = document.getElementById('attendance-list-body');
+            const employees = await Auth.getEmployees();
+            const logs = await Auth.getAttendanceLogs();
+            const today = new Date().toLocaleDateString();
+            
+            container.innerHTML = employees.map(emp => {
+                // Find latest log for this employee today
+                const empLogs = logs.filter(l => l.email === emp.email);
+                const latestLog = empLogs.length > 0 ? empLogs[empLogs.length - 1] : null;
+                
+                let status = "Not Marked";
+                let statusClass = "";
+                let time = "--:--";
+                let styles = "background: #F3F4F6; color: #6B7280;";
+
+                if (latestLog) {
+                    let logStatus = latestLog.status;
+                    status = logStatus.toUpperCase();
+                    statusClass = `status-${logStatus}`;
+                    time = new Date(latestLog.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    styles = ""; 
+
+                    if (logStatus === 'checkout' && latestLog.hours) {
+                        status = `CHECKED-OUT (${latestLog.hours.toFixed(1)}h)`;
+                    }
+                }
+
+                return `
+                    <div class="employee-row-container" data-id="${emp._id}">
+                        <div class="swipe-actions">
+                            <div class="action-present" onclick="markAttendance('${emp._id}', 'present')">
+                                <i class="fas fa-check"></i> Present
+                            </div>
+                            <div class="action-absent" onclick="markAttendance('${emp._id}', 'absent')">
+                                <i class="fas fa-times"></i> Absent
+                            </div>
+                        </div>
+                        <div class="employee-row-swipeable" id="attendance-row-${emp._id}">
+                            <div class="swipe-item" style="width: 80px;">#${emp.id}</div>
+                            <div class="swipe-item" style="flex: 2; min-width: 200px; font-weight: 600;">
+                                <img src="https://i.pravatar.cc/100?u=${emp.email}" class="avatar">
+                                ${emp.name}
+                            </div>
+                            <div class="swipe-item" style="flex: 1.5; min-width: 150px;">
+                                <span class="attendance-status-label ${statusClass}" id="status-${emp._id}" style="${styles}">${status}</span>
+                            </div>
+                            <div class="swipe-item" style="flex: 1; min-width: 120px; font-size: 11px; color: var(--text-muted);" id="time-${emp._id}">
+                                ${time}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Initialize swipe for each attendance row
+            document.querySelectorAll('#attendance-list-body .employee-row-swipeable').forEach(row => {
+                initSwipe(row);
+            });
+        }
+
+        async function markAttendance(empId, status) {
+            const label = document.getElementById(`status-${empId}`);
+            const timeLabel = document.getElementById(`time-${empId}`);
+            const row = document.getElementById(`attendance-row-${empId}`);
+            
+            // Visual Update
+            label.textContent = status.toUpperCase();
+            label.className = `attendance-status-label status-${status}`;
+            timeLabel.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            // Snap back
+            row.style.transform = 'translateX(0)';
+
+            // API Call (Mocking persistence to /api/attendance)
+            const employees = await Auth.getEmployees();
+            const emp = employees.find(e => e._id === empId);
+            
+            await fetch(`${API_URL}/attendance`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    employeeId: emp.id,
+                    name: emp.name,
+                    email: emp.email,
+                    status: status,
+                    markedBy: 'Admin'
+                })
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Dashboard | Employee Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation (Icon Style) -->
+        <aside class="sidebar-v2">
+            <div class="sidebar-logo">W</div>
+            <nav class="sidebar-nav-v2">
+                <a href="#" class="nav-icon-link active" onclick="switchView('dashboard', this)">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-icon-link" onclick="switchView('leaves', this)">
+                    <i class="fas fa-leaf"></i>
+                    <span>Leaves</span>
+                </a>
+                <a href="#" class="nav-icon-link">
+                    <i class="fas fa-clock"></i>
+                    <span>Swipe</span>
+                </a>
+                <a href="#" class="nav-icon-link" id="nav-payroll" onclick="switchView('payroll', this)">
+                    <i class="fas fa-file-invoice"></i>
+                    <span>Payroll</span>
+                </a>
+                <a href="#" class="nav-icon-link" id="nav-assets" onclick="switchView('assets', this)">
+                    <i class="fas fa-briefcase"></i>
+                    <span>Assets</span>
+                </a>
+            </nav>
+            <a href="#" class="nav-icon-link" onclick="Auth.logout()" style="color: #FF6B6B;">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <nav class="top-nav-v2">
+                <div class="search-container">
+                    <i class="fas fa-search" style="color: var(--text-muted);"></i>
+                    <input type="text" placeholder="Search Here">
+                </div>
+                <div class="top-nav-actions">
+                    <div class="notification-icon">
+                        <i class="far fa-bell"></i>
+                        <div class="notification-dot"></div>
+                    </div>
+                    <div class="user-badge" id="profile-trigger">
+                        <img id="user-top-avatar" src="https://i.pravatar.cc/100?u=user" alt="User">
+                        <div class="user-info-stack">
+                            <span class="name" id="user-top-name">Sanjay</span>
+                            <span class="email" id="user-top-email">sanjay@gmail.com</span>
+                        </div>
+                        <i class="fas fa-chevron-down" style="font-size: 10px; color: var(--text-muted);"></i>
+                    </div>
+                </div>
+            </nav>
+            <main class="content-v2" id="dashboard-view">
+                <!-- User Check-in Section -->
+                <div class="check-in-card" style="grid-column: span 3;">
+                    <div class="check-in-info">
+                        <h2 id="check-in-status">Good Morning, <span id="user-display-name">Sanjay</span>!</h2>
+                        <p id="check-in-msg">You haven't checked in yet today.</p>
+                        <div class="timer-display" id="work-timer">00:00:00</div>
+                    </div>
+                    <div class="swipe-track" id="check-in-track">
+                        <div class="swipe-handle" id="check-in-handle">
+                            <i class="fas fa-chevron-right" id="swipe-icon"></i>
+                        </div>
+                        <div class="swipe-text" id="swipe-label">Swipe to Check-in</div>
+                    </div>
+                </div>
+
+                <!-- Row 1: Summary Cards -->
+                <div class="stat-card">
+                    <div class="stat-val">
+                        <div class="stat-number" style="background: #E6F7F0; color: var(--accent-green);">10</div>
+                        <div class="stat-label">
+                            <span class="title">Available Leaves</span>
+                            <span class="subtitle">DAYS</span>
+                        </div>
+                    </div>
+                    <button class="btn-enterprise">Apply</button>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-val">
+                        <div class="stat-number" style="background: #FEEEEE; color: var(--accent-red);">4</div>
+                        <div class="stat-label">
+                            <span class="title">Missing Swipe card</span>
+                            <span class="subtitle">HOURS</span>
+                        </div>
+                    </div>
+                    <button class="btn-enterprise primary">Regularize</button>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-val">
+                        <div class="stat-number" style="background: #FEEEEE; color: var(--accent-red);">3</div>
+                        <div class="stat-label">
+                            <span class="title">Missing Timesheet</span>
+                            <span class="subtitle">DAYS</span>
+                        </div>
+                    </div>
+                    <button class="btn-enterprise">Apply</button>
+                </div>
+
+                <!-- Row 2: Widgets -->
+                <div class="chart-container">
+                    <h4 style="font-size: 15px;">Work hours</h4>
+                    <div class="work-hours-viz">
+                        <div class="bar" style="height: 60%;"></div>
+                        <div class="bar" style="height: 70%;"></div>
+                        <div class="bar warning" style="height: 40%;"></div>
+                        <div class="bar active" style="height: 80%;"></div>
+                        <div class="bar active" style="height: 85%;"></div>
+                        <div class="bar active" style="height: 82%;"></div>
+                        <div class="bar warning" style="height: 45%;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--text-muted);">
+                        <span>11 Sun</span><span>12 Mon</span><span>13 Tue</span><span>14 Wed</span><span>15 Thu</span><span>16 Fri</span><span>17 Sat</span>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <i class="fas fa-chevron-left" style="color: var(--text-muted); cursor: pointer;"></i>
+                        <h4 style="font-size: 14px;">Dev Team Time Off</h4>
+                        <i class="fas fa-chevron-right" style="color: var(--text-muted); cursor: pointer;"></i>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">Today, Mon 22 Feb 21</p>
+                        <div style="display: flex; gap: 8px;">
+                            <img src="https://i.pravatar.cc/30?u=1" style="border-radius: 50%;">
+                            <img src="https://i.pravatar.cc/30?u=2" style="border-radius: 50%;">
+                        </div>
+                        <p style="font-size: 12px; color: var(--text-muted); margin: 15px 0 10px 0;">Tue 23 Feb 21</p>
+                        <div style="display: flex; gap: 8px;">
+                            <img src="https://i.pravatar.cc/30?u=3" style="border-radius: 50%;">
+                            <img src="https://i.pravatar.cc/30?u=4" style="border-radius: 50%;">
+                            <img src="https://i.pravatar.cc/30?u=5" style="border-radius: 50%;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container" style="text-align: center;">
+                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <i class="fas fa-chevron-left" style="color: var(--text-muted); cursor: pointer;"></i>
+                        <h4 style="font-size: 14px; color: var(--text-muted);">Refer Employee</h4>
+                        <i class="fas fa-chevron-right" style="color: var(--text-muted); cursor: pointer;"></i>
+                    </div>
+                    <p style="font-size: 13px; font-weight: 500;">Engineering Team</p>
+                    <h3 style="font-size: 18px; margin: 10px 0;">Java / PHP Developer</h3>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">5 Positions (3 Years) Hyderabad</p>
+                    <button class="btn-enterprise" style="border-color: var(--primary-color); color: var(--primary-color);">View & Refer</button>
+                </div>
+
+                <!-- Row 3: Alerts -->
+                <div class="enterprise-alert">
+                    <div class="alert-info">
+                        <i class="far fa-clock"></i>
+                        <span>You are absent on 10 Feb 2021</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <a href="#" style="font-size: 13px; color: var(--text-muted); text-decoration: none;">Apply on duty</a>
+                        <button class="btn-enterprise">Apply Leave</button>
+                    </div>
+                </div>
+
+                <div class="chart-container" style="grid-column: span 1; grid-row: span 2;">
+                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <i class="fas fa-chevron-left" style="color: var(--text-muted); cursor: pointer;"></i>
+                        <h4 style="font-size: 14px; color: var(--text-muted);">Next Holidays</h4>
+                        <i class="fas fa-chevron-right" style="color: var(--text-muted); cursor: pointer;"></i>
+                    </div>
+                    <h2 style="font-size: 24px; margin-top: 40px;">Holi</h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">29 Mar 2021 Mon</p>
+                </div>
+
+                <div class="enterprise-alert">
+                    <div class="alert-info">
+                        <i class="far fa-clock"></i>
+                        <span>2 Compensatory off will expires on 5 Mar 2021</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <a href="#" style="font-size: 13px; color: var(--text-muted); text-decoration: none;">Read Leave policy</a>
+                        <button class="btn-enterprise">Apply Leave</button>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- Leaves View -->
+            <main class="content-v2" id="leaves-view" style="display: none;">
+                <div class="card" style="grid-column: span 3;">
+                    <div class="card-header">
+                        <h2>My Leave Requests</h2>
+                        <button class="btn btn-user" onclick="openLeaveModal()">+ New Leave Request</button>
+                    </div>
+                    <table class="employee-table">
+                        <thead>
+                            <tr>
+                                <th>Reason</th>
+                                <th>Gender</th>
+                                <th>Age</th>
+                                <th>Date Requested</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leave-history-body">
+                            <!-- Requests will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+
+            <!-- Assets View -->
+            <main class="content-v2" id="assets-view" style="display: none;">
+                <div class="card" style="grid-column: span 3;">
+                    <div class="card-header">
+                        <h2>My Assigned Projects (Assets)</h2>
+                    </div>
+                    <table class="employee-table">
+                        <thead>
+                            <tr>
+                                <th>Project Name</th>
+                                <th>Domain</th>
+                                <th>Age Reference</th>
+                                <th>Deadline</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assets-history-body">
+                            <!-- Assignments will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+
+            <!-- Payroll View -->
+            <main class="content-v2" id="payroll-view" style="display: none;">
+                <div class="card" style="grid-column: span 3;">
+                    <div class="card-header">
+                        <h2>My Payslips & Payroll</h2>
+                    </div>
+                    <table class="employee-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Base Salary</th>
+                                <th>Deductions</th>
+                                <th>Net Salary</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payroll-history-body">
+                            <!-- Payroll entries will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Leave Request Modal -->
+    <div id="leave-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Request Leave</h3>
+                <span class="close-btn" onclick="closeLeaveModal()">&times;</span>
+            </div>
+            <form id="leave-request-form">
+                <div class="input-group">
+                    <label>Reason for Leave</label>
+                    <textarea id="leave-reason" required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #E5E7EB; min-height: 80px;"></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="input-group">
+                        <label>Age</label>
+                        <input type="number" id="leave-age" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Gender</label>
+                        <select id="leave-gender" required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #E5E7EB;">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-user" style="width: 100%; margin-top: 10px;">Submit Request</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = Auth.getCurrentUser();
+            if (!user) {
+                window.location.href = 'index.html';
+            }
+            
+            // Populate Data
+            document.getElementById('user-top-name').textContent = user.name;
+            document.getElementById('user-top-email').textContent = user.email;
+            document.getElementById('user-top-avatar').src = `https://i.pravatar.cc/100?u=${user.email}`;
+
+            // Attach Apply Button Listeners
+            document.querySelectorAll('.btn-enterprise, .btn-enterprise.primary').forEach(btn => {
+                if (btn.textContent.includes('Apply') || btn.textContent.includes('Regularize')) {
+                    btn.onclick = openLeaveModal;
+                }
+            });
+
+            // Form Logic
+            document.getElementById('leave-request-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const data = {
+                    reason: document.getElementById('leave-reason').value,
+                    age: document.getElementById('leave-age').value,
+                    gender: document.getElementById('leave-gender').value,
+                    role: user.position || 'Employee',
+                    date: new Date().toLocaleDateString()
+                };
+                if (await Auth.submitLeave(data)) {
+                    alert('Leave request submitted successfully!');
+                    closeLeaveModal();
+                    await renderLeaveHistory();
+                }
+            };
+
+            // Initialize views
+            await renderLeaveHistory();
+            initUserCheckIn();
+        });
+
+        function initUserCheckIn() {
+            const handle = document.getElementById('check-in-handle');
+            const track = document.getElementById('check-in-track');
+            const statusText = document.getElementById('check-in-status');
+            const msgText = document.getElementById('check-in-msg');
+            const label = document.getElementById('swipe-label');
+            const timer = document.getElementById('work-timer');
+            const icon = document.getElementById('swipe-icon');
+
+            let isDragging = false;
+            let startX;
+            let currentX = 0;
+            const maxTrack = track.offsetWidth - handle.offsetWidth - 10;
+            const user = Auth.getCurrentUser();
+            document.getElementById('user-display-name').textContent = user.name;
+            
+            // State management
+            let checkInData = JSON.parse(localStorage.getItem(`attendance_${user.email}_${new Date().toLocaleDateString()}`)) || {
+                checkedIn: false,
+                startTime: null,
+                endTime: null,
+                totalHours: 0
+            };
+
+            function updateUI() {
+                if (checkInData.checkedIn) {
+                    statusText.textContent = "You are Checked-in";
+                    msgText.textContent = `Started at: ${new Date(checkInData.startTime).toLocaleTimeString()}`;
+                    label.textContent = "Swipe to Check-out";
+                    timer.style.display = "block";
+                    icon.className = "fas fa-chevron-right";
+                    track.style.background = "rgba(255, 255, 255, 0.3)";
+                    startTimer();
+                } else if (checkInData.totalHours > 0) {
+                    statusText.textContent = "Work Day Complete";
+                    msgText.textContent = `Total hours today: ${checkInData.totalHours.toFixed(2)} hrs`;
+                    label.textContent = "Swipe to Re-check-in";
+                    timer.style.display = "none";
+                    track.style.opacity = "1";
+                    track.style.pointerEvents = "auto";
+                } else {
+                    statusText.textContent = "Good Morning, " + user.name + "!";
+                    msgText.textContent = "You haven't checked in yet today.";
+                    label.textContent = "Swipe to Check-in";
+                    timer.style.display = "none";
+                    track.style.opacity = "1";
+                    track.style.pointerEvents = "auto";
+                }
+            }
+
+            let timerInterval;
+            function startTimer() {
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    const diff = Date.now() - checkInData.startTime;
+                    const h = Math.floor(diff / 3600000);
+                    const m = Math.floor((diff % 3600000) / 60000);
+                    const s = Math.floor((diff % 60000) / 1000);
+                    timer.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                }, 1000);
+            }
+
+            function dragStart(e) {
+                isDragging = true;
+                startX = (e.type === 'touchstart' ? e.touches[0].clientX : e.clientX) - currentX;
+                document.addEventListener('mousemove', dragMove);
+                document.addEventListener('touchmove', dragMove);
+                document.addEventListener('mouseup', dragEnd);
+                document.addEventListener('touchend', dragEnd);
+            }
+
+            function dragMove(e) {
+                if (!isDragging) return;
+                let x = (e.type === 'touchmove' ? e.touches[0].clientX : e.clientX) - startX;
+                if (x < 0) x = 0;
+                if (x > maxTrack) x = maxTrack;
+                currentX = x;
+                handle.style.transform = `translateX(${x}px)`;
+                label.style.opacity = 1 - (x / maxTrack);
+            }
+
+            async function dragEnd() {
+                if (!isDragging) return;
+                isDragging = false;
+                
+                if (currentX > maxTrack * 0.8) {
+                    handle.style.transform = `translateX(${maxTrack}px)`;
+                    setTimeout(() => {
+                        handle.style.transform = 'translateX(0)';
+                        currentX = 0;
+                        toggleCheckIn();
+                    }, 300);
+                } else {
+                    handle.style.transform = 'translateX(0)';
+                    currentX = 0;
+                    label.style.opacity = 1;
+                }
+
+                document.removeEventListener('mousemove', dragMove);
+                document.removeEventListener('touchmove', dragMove);
+                document.removeEventListener('mouseup', dragEnd);
+                document.removeEventListener('touchend', dragEnd);
+            }
+
+            handle.addEventListener('mousedown', dragStart);
+            handle.addEventListener('touchstart', dragStart);
+
+            async function toggleCheckIn() {
+                if (!checkInData.checkedIn) {
+                    checkInData.checkedIn = true;
+                    checkInData.startTime = Date.now();
+                } else {
+                    checkInData.checkedIn = false;
+                    checkInData.endTime = Date.now();
+                    checkInData.totalHours += (checkInData.endTime - checkInData.startTime) / 3600000;
+                    clearInterval(timerInterval);
+                }
+                
+                localStorage.setItem(`attendance_${user.email}_${new Date().toLocaleDateString()}`, JSON.stringify(checkInData));
+                updateUI();
+
+                // Sync with Backend
+                await fetch(`${API_URL}/attendance`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        employeeId: user.id,
+                        name: user.name,
+                        email: user.email,
+                        status: checkInData.checkedIn ? 'present' : 'checkout',
+                        timestamp: Date.now(),
+                        hours: checkInData.totalHours || 0
+                    })
+                });
+            }
+
+            updateUI();
+        }
+
+        async function switchView(view, btn) {
+            document.getElementById('dashboard-view').style.display = view === 'dashboard' ? 'grid' : 'none';
+            document.getElementById('leaves-view').style.display = view === 'leaves' ? 'grid' : 'none';
+            document.getElementById('assets-view').style.display = view === 'assets' ? 'grid' : 'none';
+            document.getElementById('payroll-view').style.display = view === 'payroll' ? 'grid' : 'none';
+            
+            document.querySelectorAll('.nav-icon-link').forEach(link => link.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (view === 'leaves') await renderLeaveHistory();
+            if (view === 'assets') await renderAssetsHistory();
+            if (view === 'payroll') await renderPayrollHistory();
+        }
+
+        async function renderPayrollHistory() {
+            const user = Auth.getCurrentUser();
+            const allLogs = await Auth.getPayrollLogs();
+            const logs = allLogs.filter(l => Number(l.employeeId) === Number(user.id));
+            const body = document.getElementById('payroll-history-body');
+
+            if (logs.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 40px; color: var(--text-muted);">No payslips found.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = logs.reverse().map(log => `
+                <tr>
+                    <td style="font-weight: 600;">${log.month}</td>
+                    <td>$${log.baseSalary}</td>
+                    <td style="color: var(--accent-red); font-weight: 500;">-$${log.deduction}</td>
+                    <td style="color: var(--accent-green); font-weight: 700;">$${log.finalSalary}</td>
+                    <td><span class="status-badge" style="background:#E6F7F0; color:var(--accent-green)">PAID</span></td>
+                </tr>
+            `).join('');
+        }
+
+        async function renderAssetsHistory() {
+            const user = Auth.getCurrentUser();
+            const allAssignments = await Auth.getProjectAssignments();
+            const assignments = allAssignments.filter(a => a.employeeId === user.id);
+            const body = document.getElementById('assets-history-body');
+
+            if (assignments.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 40px; color: var(--text-muted);">No assigned projects found.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = assignments.reverse().map(asn => `
+                <tr>
+                    <td style="font-weight: 600;">${asn.projectName}</td>
+                    <td>${asn.domain}</td>
+                    <td>${asn.age}</td>
+                    <td>${asn.lastDate}</td>
+                    <td>
+                        <span class="status-badge" style="background: #E9EBF8; color: var(--primary-color)">
+                            ACTIVE
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openLeaveModal() {
+            document.getElementById('leave-modal').style.display = 'flex';
+        }
+
+        function closeLeaveModal() {
+            document.getElementById('leave-modal').style.display = 'none';
+            document.getElementById('leave-request-form').reset();
+        }
+
+        async function renderLeaveHistory() {
+            const user = Auth.getCurrentUser();
+            const allRequests = await Auth.getLeaveRequests();
+            const requests = allRequests.filter(r => r.userId === user.id);
+            const body = document.getElementById('leave-history-body');
+
+            if (requests.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 40px; color: var(--text-muted);">No leave requests found.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = requests.reverse().map(req => `
+                <tr>
+                    <td>${req.reason}</td>
+                    <td>${req.gender}</td>
+                    <td>${req.age}</td>
+                    <td>${req.date}</td>
+                    <td>
+                        <span class="status-badge" style="background: ${getStatusBg(req.status)}; color: ${getStatusColor(req.status)}">
+                            ${req.status.toUpperCase()}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusBg(status) {
+            if (status === 'pending') return '#FEEFBC';
+            if (status === 'approved') return '#E6F6EB';
+            return '#FEEEEE';
+        }
+
+        function getStatusColor(status) {
+            if (status === 'pending') return '#F59E0B';
+            if (status === 'approved') return '#10B981';
+            return '#EF4444';
+        }
+    </script>
+
+</body>
+</html>

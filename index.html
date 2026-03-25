@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Employee Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-container single-login">
+        <!-- Unified Login Section -->
+        <div class="login-section">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="font-size: 28px; margin-bottom: 10px;">Welcome Back</h2>
+                <p style="color: var(--text-muted);">Enter your credentials to access your dashboard</p>
+            </div>
+            
+            <form id="unified-login">
+                <div class="input-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="name@company.com" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-user" style="width: 100%; margin-top: 10px;">Sign In</button>
+            </form>
+            
+            <div style="margin-top: 25px; text-align: center; font-size: 14px; color: var(--text-muted);">
+                <p style="margin-bottom: 10px;">System automatically detects Administrator or Employee role.</p>
+                <div style="background: var(--bg-light); padding: 15px; border-radius: var(--radius-md); font-size: 12px; border: 1px solid #E5E7EB;">
+                    <strong>Admin:</strong> admin@me.com | 123<br>
+                    <strong>Employee:</strong> user@me.com | 123
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
